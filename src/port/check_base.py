@@ -32,6 +32,7 @@ KNOWN = {
     0x011CFBC6: "a season's name", 0x01612DBB: "a story flag's name", 0x02580000: "600 frames in the upper half (season.asm)",
     0x00572BD4: "the hash of a name (fov_fp.asm)", 0x06210773: "an item's number, the Vitality Manifestick (stick_ask.asm)",
     0x05E47CA6: "undress.c's list of names, read as code", 0x0DBA8E88: "the same list, across two names",
+    0x072B3FF4: "player_jason hash (Mandy replaces Lucia)",
 }
 GROUP = re.compile(r"struct pline (\w+)\[\] = \{(.*?)\n\};", re.S)
 HEX = re.compile(r'\b(\w+_HEX)(?:\[\] =)? "([0-9a-f]+)"')

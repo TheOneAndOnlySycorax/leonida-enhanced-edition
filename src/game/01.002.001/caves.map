@@ -20,6 +20,7 @@ text   | 0x8F69700 | 0x8F697E9   | Mandy replaces Lucia   | charswap |
 text   | 0x8F69B80 | 0x8F69FE7   | Mandy replaces Lucia   | charswap |
 text   | 0x8F6AC00 | 0x8F6AD1E   | Mandy replaces Lucia   | charswap | asm/swapstream.asm
 text   | 0x8F6B400 | 0x8F6B4D7   | Mandy replaces Lucia   | charswap | asm/skinsave.asm, then asm/identity.asm (player_lucia id only)
+text   | 0x8F6B992 | 0x8F6BBED   | Mandy replaces Lucia   | charswap | asm/wardrobe.asm
 #
 # Other projects (01.002.001; PR #134 thread, issue #133, their READMEs)
 text   | 0x8F6ABC0 | 0x8F6BFF8   | ViceTuner frame gen    | ext      | HSgod v1.32 (measured): the topmost clean 5,176 B block of 0x8F69300..0x8F6C000, chosen at game start
