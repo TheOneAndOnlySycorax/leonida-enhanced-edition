@@ -38,6 +38,8 @@ org 0x8F6B400
         call    put
         mov     dword [rsp], 0x4F8B73EB         ; hair
         call    put
+        mov     dword [rsp], 0x5D788B10         ; hair color
+        call    put
         mov     rsp, [rsp+0x20]
 .back:  mov     eax, r14d
         lea     rsp, [rbp-0x28]

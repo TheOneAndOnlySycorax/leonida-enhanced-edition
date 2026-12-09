@@ -213,6 +213,7 @@ def check_asm(folder, compiled=False):
         ("gW32", [0], "asm/uw_fov"),
         ("g8", [1], "asm/swapstream"),
         ("g8", [3], "asm/skinsave"),
+        ("g8", [4], "asm/identity"),
     ]
     aspects = {"gW21": "0x40155555", "gW32": "0x40638e39"}
     with TemporaryDirectory() as tmp:
