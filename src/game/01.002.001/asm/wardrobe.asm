@@ -1,4 +1,4 @@
-; GTA VI (PPSA38500 v01.002.001) Mandy: a wardrobe change survives the switch to Jason.
+; GTA VI (PPSA38500 v01.002.001) Mandy replaces Lucia: a wardrobe change survives the switch to Jason.
 ; Build: nasm -f bin -o wardrobe_mandy.bin wardrobe.asm
 ;        (bytes go to RVA CAVE; XML address = RVA + 0x400000)
 ;

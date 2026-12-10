@@ -3,7 +3,7 @@
 ;        nasm -f bin -DVICKY -o swapstream_vicky.bin swapstream.asm
 ;        (bytes go to RVA CAVE; XML address = RVA + 0x400000)
 ;
-; Why: on a loaded save the game scripts dress the player in the saved look (Lucia's head, hair, body and clothes,
+; On a loaded save the game scripts dress the player in the saved look (Lucia's head, hair, body and clothes,
 ; one item set) 0.5..4 s after the swapped ped is created, over the replacement's own look. Cave 2 (0x8F69B80, run
 ; from native 0x6C7C270 about 45 times a second) dresses the ped in the replacement's default outfit (Mandy
 ; 0x8241E9C0 / Vicky 0xEFF6B078, which brings back her head and body sets too) only when (1) an item's set is one of
@@ -12,7 +12,8 @@
 ; 0x42DE0674 and was replaced; a manual save's look came with sets 0xEF6B60A4 / 0x77FF70B6, never matched (1), and
 ; Lucia stayed. After a saved look the outfit is also streamed out, so (2) fails and cave 2 never asks for it.
 ;
-; Fix, three jumps into this cave (each over whole instructions of cave 2):
+; Fix, three jumps into this cave (each over whole instructions of cave 2) and, in the Mandy
+; build only, the default-outfit put:
 ;   0x8F69BA9 on_enter  (mov r12,[0xDCDBCB0], 7 bytes): the Mandy build jumps to asm/wardrobe.asm. That cave
 ;                       opens the window of WINDOW cave 2 runs (~20 s) on a load. A switch between the two
 ;                       protagonists leaves it closed, and while it is closed her worn pieces are copied into
@@ -22,6 +23,9 @@
 ;                       ZF=1 = foreign): inside the window every set but 0 and the default outfit is foreign, so any
 ;                       look without the default outfit is replaced (cave 2 already leaves a ped that wears the
 ;                       default outfit alone). Outside the window cave 2's own rule is kept (No clothing works).
+;   0x8F69E48 the Mandy build's default-outfit put is asm/loadclothes.asm: after the outfit is
+;                       queued, the saved clothing slots are queued on the same request. Vicky keeps
+;                       the plain put. The load window is unchanged.
 ;   0x8F69D5C not_ready (lea rdi,[0xB0F8B50], 7 bytes; cave 2's exit when (2) fails): unlock as the original, then on
 ;                       every 64th pass (the first one included, ~1.4 s) request the outfit stream the way No
 ;                       clothing's re-dress does (0x8F6A08F): 0x2D509D0(model name hash, &id) and, if the model is
