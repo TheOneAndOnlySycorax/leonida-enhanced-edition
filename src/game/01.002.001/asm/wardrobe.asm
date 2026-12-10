@@ -23,6 +23,10 @@
 ; The tail jumps to asm/companion.asm. When the player is Jason that cave points r12 at Mandy
 ; for this pass, so cave 2 streams her outfit and dresses the companion instead of returning
 ; on Jason's model. r12 is otherwise still the player.
+;
+; Opening the window because the previous ped was real (a load, including from the pause menu)
+; sets u8 RELOAD. companion.asm then leaves r12 as the player until that window closes. The
+; first ped, and a ped that appears after the pointer was empty, clears it.
 
 bits 64
 %ifndef CAVE
@@ -41,6 +45,7 @@ org CAVE
 %define WORDS   0xDCECE58               ; ECS u16 component index
 %define ECS     0xDCECE68               ; slot 7 pool: base +0x70, stride +0x78
 %define JASON   0x072B3FF4              ; player_jason, model+0x174
+%define RELOAD  0xE7C7EE8               ; u8: this window is a load from a ped that already existed
 
 ; ---- from swapstream on_enter
 enter:
@@ -50,11 +55,14 @@ enter:
         cmp     r12, rax
         je      .same
         test    rax, rax
-        jz      .open
+        jz      .fresh
         mov     r11, rax
         call    other
         test    al, al
         jnz     .store
+        mov     byte [rel RVA(RELOAD)], 1
+        jmp     .open
+.fresh: mov     byte [rel RVA(RELOAD)], 0
 .open:  mov     dword [rel RVA(LEFT)], WINDOW
 .store: mov     [rel RVA(LASTPED)], r12
         jmp     .leave
