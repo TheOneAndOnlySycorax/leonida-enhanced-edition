@@ -19,6 +19,10 @@
 ; player is the replacement, each type-4 live record is copied into the table slot in bits 24..31 of
 ; its first dword (console, 2026-12-09: Mandy's heads record 04 00 04 00 / da41b1ae is table slot 0).
 ; Those copies run only while the window is closed and Mandy is the player.
+;
+; The tail jumps to asm/companion.asm. When the player is Jason that cave points r12 at Mandy
+; for this pass, so cave 2 streams her outfit and dresses the companion instead of returning
+; on Jason's model. r12 is otherwise still the player.
 
 bits 64
 %ifndef CAVE
@@ -61,7 +65,7 @@ enter:
 .dosync:
         call    sync
 .leave: add     rsp, 8
-        jmp     RVA(0x8F69BB0)
+        jmp     RVA(0x8F6A940)                  ; asm/companion.asm, then cave 2 at 0x8F69BB0
 
 ; al = 1 when r11 and r12 are the two protagonists and both peds are still the ones they were.
 ; A freed or reused ped fails the pool / entity check and the caller opens the window. Preserves r11, r12.

@@ -16,8 +16,10 @@
 ; and hair color are left off that second pass so Lucia's saved body is not put back on.
 ; The set hash is not rewritten. The game's own outfit apply assigns the set, and once any
 ; slot carries the default outfit cave 2 stops, so this runs on the load rather than every
-; frame. A switch to Jason leaves the window (u32 0xE7C7ED0) closed and this cave is then
-; just the original put.
+; frame. It also runs when asm/companion.asm sets u32 0xE7C7ED8 (Mandy is the companion and
+; Jason is the player) and when a slot still has the autosave set 0x42DE0674, which is the
+; switch onto her after that look was left foreign. Any other closed-window put stays the
+; original one, so a story outfit and No clothing still resolve to the default outfit.
 ;
 ; Console, 2026-12-09: opening the window on a dressed Mandy kept all 42 worn piece ids,
 ; each still the only piece in its category. The default outfit added five categories that
@@ -35,7 +37,9 @@ org CAVE
 %define RVA(x) ($$ + (x) - CAVE)
 
 %define LEFT    0xE7C7ED0
+%define FORCE   0xE7C7ED8          ; asm/companion.asm, this pass only
 %define PUT     0x5C349E0
+%define AUTOSAVE 0x42DE0674
 %define HEADS   0x378AD10C
 %define EYES    0xEA24B45E
 %define BODYUP  0x3817131D
@@ -47,8 +51,36 @@ org CAVE
         call    RVA(PUT)
         add     rsp, 8
         cmp     dword [rel RVA(LEFT)], 0
-        je      .back
+        jne     .apply
+        cmp     dword [rel RVA(FORCE)], 0
+        jne     .apply
         test    rbx, rbx
+        jz      .back
+        mov     r11d, [rbx + 0x160]             ; a closed-window put keeps clothes only for an autosave look
+        cmp     r11d, 80
+        ja      .back
+        xor     r10d, r10d
+.seek:  cmp     r10d, r11d
+        jae     .back
+        mov     eax, r10d
+        mov     edx, 0xAAAAAAAB
+        imul    rax, rdx
+        shr     rax, 0x21
+        lea     ecx, [eax + eax*2]
+        mov     edx, r10d
+        sub     edx, ecx
+        mov     rcx, [rbx + rax*8 + 0x168]
+        test    rcx, rcx
+        jz      .seekn
+        imul    edx, edx, 0x28
+        mov     rcx, [rcx + rdx + 8]
+        test    rcx, rcx
+        jz      .seekn
+        cmp     dword [rcx + 0x10], AUTOSAVE
+        je      .apply
+.seekn: inc     r10d
+        jmp     .seek
+.apply: test    rbx, rbx
         jz      .back
         push    rax                             ; default put's al, for the test after this call
         push    r12

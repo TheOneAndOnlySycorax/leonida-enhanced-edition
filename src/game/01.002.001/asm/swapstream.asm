@@ -17,7 +17,9 @@
 ;   0x8F69BA9 on_enter  (mov r12,[0xDCDBCB0], 7 bytes): the Mandy build jumps to asm/wardrobe.asm. That cave
 ;                       opens the window of WINDOW cave 2 runs (~20 s) on a load. A switch between the two
 ;                       protagonists leaves it closed, and while it is closed her worn pieces are copied into
-;                       the appearance table the switch rebuilds from. The Vicky build keeps the 1.1 on_enter
+;                       the appearance table the switch rebuilds from. Its tail is asm/companion.asm, which
+;                       while Jason is the player points r12 at Mandy so this same pass streams and
+;                       dresses her. The Vicky build keeps the 1.1 on_enter
 ;                       and opens the window on any new player ped. Every run counts the window down.
 ;   0x8F69E8E classify  (test eax,eax / je / cmp eax,r15d, 7 bytes; cave 2's "is this item's set foreign" helper,
 ;                       ZF=1 = foreign): inside the window every set but 0 and the default outfit is foreign, so any
@@ -132,8 +134,16 @@ classify:
         jz      .ok
         cmp     eax, r15d
         je      .ok
+%ifdef VICKY
         cmp     dword [rel RVA(LEFT)], 0
         je      RVA(0x8F69E97)                  ; outside the window: cave 2's own rule (0x42DE0674 / own outfits)
-        cmp     eax, eax                        ; inside: foreign (ZF=1)
+%else
+        cmp     dword [rel RVA(LEFT)], 0
+        jne     .foreign
+        cmp     dword [rel RVA(0xE7C7ED8)], 0   ; asm/companion.asm: this pass dresses the companion
+        je      RVA(0x8F69E97)
+.foreign:
+%endif
+        cmp     eax, eax                        ; load window, or the companion pass: foreign (ZF=1)
         ret
 .ok:    jmp     RVA(0x8F69EB6)                  ; or ecx,1 / ret (ZF=0)
