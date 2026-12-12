@@ -24,9 +24,9 @@
 ; for this pass, so cave 2 streams her outfit and dresses the companion instead of returning
 ; on Jason's model. r12 is otherwise still the player.
 ;
-; Opening the window because the previous ped was real (a load, including from the pause menu)
-; sets u8 RELOAD. companion.asm then leaves r12 as the player until that window closes. The
-; first ped, and a ped that appears after the pointer was empty, clears it.
+; Both LASTPED and its 32-bit entity id (LASTID, slot + generation) are tracked so a pause-menu
+; load that reuses the same ped-pool slot still opens the outfit window and resets TICK.
+; When [PLAYER] drops to 0 during load teardown, swapstream's on_zero clears LASTPED/LASTID/TICK.
 
 bits 64
 %ifndef CAVE
@@ -35,36 +35,42 @@ bits 64
 org CAVE
 %define RVA(x) ($$ + (x) - CAVE)
 
-%define MODEL  0x95460BFDB3907738   ; cs_mandy name hash, model+0x220
+%define MODEL   0x95460BFDB3907738   ; cs_mandy name hash, model+0x220
 %define PLAYER  0xDCDBCB0
+%define TICK    0xE7C7EC0
 %define LASTPED 0xE7C7EC8
 %define LEFT    0xE7C7ED0
+%define LASTID  0xE7C7EE0               ; u32: [LASTPED+0x9C] (slot + generation)
 %define WINDOW  900
 %define POOL    0xDCECE80               ; ped pool: base +0, stride u32 +8, slot cap u32 +0xC
 %define SLOTS   0xDCECE4C               ; ECS slots per entity
 %define WORDS   0xDCECE58               ; ECS u16 component index
 %define ECS     0xDCECE68               ; slot 7 pool: base +0x70, stride +0x78
 %define JASON   0x072B3FF4              ; player_jason, model+0x174
-%define RELOAD  0xE7C7EE8               ; u8: this window is a load from a ped that already existed
 
 ; ---- from swapstream on_enter
 enter:
         mov     r12, [rel RVA(PLAYER)]
-        sub     rsp, 8                          ; rsp was 0 mod 16; the calls want 8
+        test    r12, r12
+        jz      .leave
         mov     rax, [rel RVA(LASTPED)]
         cmp     r12, rax
+        jne     .chg
+        mov     ecx, [r12+0x9C]
+        cmp     ecx, [rel RVA(LASTID)]
         je      .same
-        test    rax, rax
-        jz      .fresh
+.chg:   test    rax, rax
+        jz      .open
         mov     r11, rax
         call    other
         test    al, al
         jnz     .store
-        mov     byte [rel RVA(RELOAD)], 1
-        jmp     .open
-.fresh: mov     byte [rel RVA(RELOAD)], 0
 .open:  mov     dword [rel RVA(LEFT)], WINDOW
+        xor     eax, eax
+        mov     [rel RVA(TICK)], eax
 .store: mov     [rel RVA(LASTPED)], r12
+        mov     eax, [r12+0x9C]
+        mov     [rel RVA(LASTID)], eax
         jmp     .leave
 .same:  cmp     dword [rel RVA(LEFT)], 0
         je      .dosync
@@ -72,38 +78,40 @@ enter:
         jmp     .leave
 .dosync:
         call    sync
-.leave: add     rsp, 8
-        jmp     RVA(0x8F6A940)                  ; asm/companion.asm, then cave 2 at 0x8F69BB0
+.leave: jmp     RVA(0x8F6A940)                  ; asm/companion.asm, then cave 2 at 0x8F69BB0
 
 ; al = 1 when r11 and r12 are the two protagonists and both peds are still the ones they were.
-; A freed or reused ped fails the pool / entity check and the caller opens the window. Preserves r11, r12.
+; A freed or reused ped fails the pool / entity / generation check and the caller opens the window.
+; Preserves r11, r12.
 other:
         mov     rcx, [rel RVA(POOL)]
         mov     rax, r11
         sub     rax, [rcx]
-        jb      .no
-        mov     esi, [rcx+8]
-        test    esi, esi
-        jz      .no
-        xor     edx, edx
-        div     rsi
-        test    rdx, rdx
-        jnz     .no
+        jb      .no0
+        cmp     dword [rcx+8], 0x100
+        jne     .no0
+        test    al, al
+        jnz     .no0
+        shr     rax, 8
         cmp     eax, [rcx+0xC]                  ; slot cap (0 rejects every index)
-        jae     .no
-        mov     r10d, eax                       ; pool slot
+        jae     .no0
+        mov     esi, eax                        ; pool slot
         mov     eax, [r11+0x9C]
+        cmp     eax, [rel RVA(LASTID)]          ; must still be the exact same entity generation
+        jne     .no0
         mov     edx, eax
         and     edx, 0x1FFFF
-        cmp     edx, r10d
-        jne     .no
+        cmp     edx, esi
+        jne     .no0
         and     eax, 0x3E0000
         cmp     eax, 0x60000
-        jne     .no
+        jne     .no0
         mov     rax, [r11+0x20]
         test    rax, rax
-        jz      .no
-        mov     rcx, MODEL
+        jnz     .chk
+.no0:   xor     eax, eax
+        ret
+.chk:   mov     rcx, MODEL
         cmp     qword [rax+0x220], rcx
         sete    r9b                             ; old ped is the replacement
         cmp     dword [rax+0x174], JASON
@@ -133,8 +141,6 @@ other:
 
 ; worn pieces -> slot 7, so the switch rebuild keeps them. Jason returns immediately. Preserves r12.
 sync:
-        test    r12, r12
-        jz      .bail
         mov     rax, [r12+0x20]
         test    rax, rax
         jz      .bail
@@ -193,8 +199,7 @@ sync:
         mov     rcx, [r8+rsi*8+0x168]
         test    rcx, rcx
         jz      .next
-        imul    eax, eax, 0x28
-        mov     esi, eax
+        imul    esi, eax, 0x28
         mov     rax, [rcx+rsi]                  ; entry
         mov     rdi, [rcx+rsi+8]                ; descriptor
         test    rax, rax

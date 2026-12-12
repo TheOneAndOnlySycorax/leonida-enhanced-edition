@@ -28,13 +28,19 @@
 ;   0x8F69E48 the Mandy build's default-outfit put is asm/loadclothes.asm: after the outfit is
 ;                       queued, the saved clothing slots are queued on the same request. Vicky keeps
 ;                       the plain put. The load window is unchanged.
+;   0x8F69B8C on_zero   (jmp 0x1050, 5 bytes; Mandy build only, with cave 2's exit at 0x8F69E89 jumping directly
+;                       to 0x1050): when [PLAYER] drops to 0 during a pause-menu load teardown, clear LASTPED,
+;                       LASTID and TICK so the next load opens the window and streams immediately.
+;   0x8F69CAF check_def (cmp eax,r15d / je 0x8F69E6C, 9 bytes; Mandy build only): when FORCE == 2 (core skin
+;                       pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
 ;   0x8F69D5C not_ready (lea rdi,[0xB0F8B50], 7 bytes; cave 2's exit when (2) fails): unlock as the original, then on
-;                       every 64th pass (the first one included, ~1.4 s) request the outfit stream the way No
-;                       clothing's re-dress does (0x8F6A08F): 0x2D509D0(model name hash, &id) and, if the model is
-;                       known, 0x1908520(.., asset, 6, 1, 1, &out) under the native's mutex 0xE6B6F10 (recursive: the
-;                       native already holds it). No clothing's re-dress made (2) pass in the probe run.
+;                       every EVERY-th pass (16 in Mandy, 64 in Vicky; first pass included, reset on load/put)
+;                       request the outfit stream the way No clothing's re-dress does (0x8F6A08F): 0x2D509D0(model
+;                       name hash, &id) and, if the model is known, 0x1908520(.., asset, 6, 1, 1, &out) under the
+;                       native's mutex 0xE6B6F10 (recursive: the native already holds it).
 ; State (bss tail, zero at start; VI-Patch uses 0xE7C7D00.., Freecam 0xE7C7E00..7F, 120 Hz ..EB7):
-;   u32 0xE7C7EC0 not-ready passes, u64 0xE7C7EC8 last player ped, u32 0xE7C7ED0 window runs left.
+;   u32 0xE7C7EC0 not-ready passes, u64 0xE7C7EC8 last player ped, u32 0xE7C7ED0 window runs left,
+;   u32 0xE7C7ED8 force mode (Mandy: 1 = companion, 2 = missing core skin), u32 0xE7C7EE0 last player entity id.
 ; No data in the cave (execute-only pages): constants are immediates.
 
 bits 64
@@ -47,14 +53,17 @@ org CAVE
 %ifdef VICKY
 %define MODEL 0x63073D1EE4A0783A        ; cs_vicki name hash (cave 1)
 %define ASSET 0xC9754ACF                ; outfit stream asset (No clothing, Vicky)
+%define EVERY 64
 %else
 %define MODEL 0x95460BFDB3907738        ; Mandy name hash (cave 1)
 %define ASSET 0xEFE7506B                ; outfit stream asset (No clothing, Mandy)
+%define EVERY 16
 %endif
 %define TICK   0xE7C7EC0
 %define LASTPED 0xE7C7EC8
 %define LEFT   0xE7C7ED0
-%define EVERY  64
+%define FORCE  0xE7C7ED8
+%define LASTID 0xE7C7EE0
 %define WINDOW 900                      ; cave 2 runs (~45 a second)
 
 ; ---- +0x00, from 0x8F69D5C, inside cave 2: rsp = 0 mod 16, the native's mutex and cave 2's 0xB0F8B50 held;
@@ -147,3 +156,26 @@ classify:
         cmp     eax, eax                        ; load window, or the companion pass: foreign (ZF=1)
         ret
 .ok:    jmp     RVA(0x8F69EB6)                  ; or ecx,1 / ret (ZF=0)
+%ifndef VICKY
+        times 0x130 - ($ - $$) db 0xCC
+; ---- +0x130, from 0x8F69B8C when [PLAYER] == 0 (e.g. pause-menu load teardown): clear cached player
+; identity and reset TICK so the next load opens the window and streams immediately.
+on_zero:
+        mov     qword [rel RVA(LASTPED)], 0
+        mov     dword [rel RVA(LASTID)], 0
+        mov     dword [rel RVA(TICK)], 0
+        jmp     RVA(0x1050)
+
+        times 0x160 - ($ - $$) db 0xCC
+; ---- +0x160, from 0x8F69CAF (9 bytes: cmp eax,r15d / je 0x8F69E6C): when FORCE == 2 (core skin
+; pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
+check_def:
+        cmp     dword [rel RVA(FORCE)], 2
+        je      .repair
+        cmp     eax, r15d
+        je      RVA(0x8F69E6C)
+        jmp     RVA(0x8F69CB8)
+.repair:
+        mov     ebp, 1
+        jmp     RVA(0x8F69CC4)
+%endif
