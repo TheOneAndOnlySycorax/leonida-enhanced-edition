@@ -20,7 +20,7 @@ enum { LOADS, AT_ONCE, FAILS_AT_ONCE, REFUSED };                /* what the next
 static struct item lists[8][64];
 static struct { u32 hash, variation, unused[2], group; } worn_now[48];
 static u32 worn_n, applied;
-static u8 records[2][0x948], items[48][0x60], outfit[0x400], blocks[16][3 * 0x28], peds[3][0x100], models[2][0x80], pool[0x40], cats[0x28];
+static u8 records[2][0x948], items[48][0x60], outfit[0x400], blocks[16][3 * 0x28], peds[3][0x100], models[2][0x230], pool[0x40], cats[0x28];
 static u32 generations[3] = {0, 0x40000, 0x80000};
 static int share, next_commit, delay, disk_full, dlc_gone;      /* delay: frames until the game applies a finished request */
 static struct item queued[64];
@@ -575,6 +575,15 @@ int main(void) {
         for (int k = 0; k < SAMPLE_CALLS; k++) tick(0);
         assert(S.off_failed == told + 1 && wears(other) && in_use() == 0);
     }
-    puts("undress: table, combo, failures, late changes, quick presses, other outfits, captures, added pieces, switches, loads, restarts, row off");
+
+    /* Mandy replaces Lucia: undressing adds Mandy's bare base + chest/pelvis detail while keeping hair, and re-dress restores her saved clothes */
+    AT(models[1], 0x220, u64) = 0x95460BFDB3907738ull;
+    play(1, 1); wear(other, 6); run(5);
+    assert(press()); finish(0);
+    assert(undressed() && has(HAIR, 5) && has(0xDE172CC1u, 0) && has(0xC4A50FF5u, 0x44E21C90u) && has(0x1DA907AFu, 0x44E21C90u));
+    assert(press()); finish(0);
+    assert(wears(other) && !S.who[1].undressed);
+    AT(models[1], 0x220, u64) = 0;
+    puts("undress: table, combo, failures, late changes, quick presses, other outfits, captures, added pieces, switches, loads, restarts, row off, mandy");
     return 0;
 }

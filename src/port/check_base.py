@@ -33,6 +33,7 @@ KNOWN = {
     0x00572BD4: "the hash of a name (fov_fp.asm)", 0x06210773: "an item's number, the Vitality Manifestick (stick_ask.asm)",
     0x05E47CA6: "undress.c's list of names, read as code", 0x0DBA8E88: "the same list, across two names",
     0x072B3FF4: "player_jason hash (Mandy replaces Lucia)",
+    0x0DC66C8D: "undress.c's Mandy detail list, read as code",
 }
 GROUP = re.compile(r"struct pline (\w+)\[\] = \{(.*?)\n\};", re.S)
 HEX = re.compile(r'\b(\w+_HEX)(?:\[\] =)? "([0-9a-f]+)"')

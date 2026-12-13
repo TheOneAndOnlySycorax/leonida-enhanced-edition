@@ -221,7 +221,11 @@ TABLE STAYS[] = {
     0xBC87A0F7, 0xE6D5B700, 0x1ED4D745,                          /* slings, gunstraps, parachutes */
     0x485EE834, 0xF8BB65BE, 0x23858DCE, 0x8E88BCDE,              /* vests, armortorso, armorarm, armorleg */
 };
-enum { COUNT_G = sizeof GARMENTS / 4, COUNT_S = sizeof STAYS / 4 };
+TABLE MANDY_DETAIL[] = {
+    0xEC487E52, 0xC4A50FF5, 0x1DA907AF, 0x1058A252,              /* Mandy bare detail: body, nipples, female pelvis, body hair */
+    0xB88E9961, 0xF2399373, 0x4EDE6DA6, 0x5821A41A,              /* Mandy lipstick and skin detail pieces */
+};
+enum { COUNT_G = sizeof GARMENTS / 4, COUNT_S = sizeof STAYS / 4, COUNT_M = sizeof MANDY_DETAIL / 4 };
 static int in(const u32 *table, u32 n, u32 category) {
     while (n--) if (table[n] == category) return 1;
     return 0;
@@ -274,6 +278,10 @@ static int who_is(u8 *ped) {                                     /* model hash: 
     u64 hash = model ? AT(model, 0x60, u64) : 0;
     return hash == 0xFBF1DAE41545B75Dull ? 0 : hash == 0x6B13B6B43F959856ull ? 1 : -1;
 }
+static int is_mandy(u8 *ped) {
+    u8 *model = ped ? AT(ped, 0x20, u8 *) : 0;
+    return model && AT(model, 0x220, u64) == 0x95460BFDB3907738ull;
+}
 static int undress(u8 *ped, u8 *outfit) {                 /* the body and what stays */
     u32 bare = captured(ped, BODY);
     if (!bare) return 0;
@@ -281,6 +289,15 @@ static int undress(u8 *ped, u8 *outfit) {                 /* the body and what s
         struct item it = AT(request(bare), 0x50, struct item *)[i];
         item_remove(it.hash, bare);
         item_add(&it, bare, 0, 1);
+    }
+    if (is_mandy(ped)) {                                         /* Mandy's bare base + chest/pelvis detail; hair stays from BODY */
+        struct item it = { 0xDE172CC1u, 0 };
+        item_add(&it, bare, 0, 0);
+        it.variation = 0x44E21C90u;
+        for (u32 i = 0; i < COUNT_M; i++) {
+            it.hash = MANDY_DETAIL[i];
+            item_add(&it, bare, 0, 0);
+        }
     }
     for (u32 i = 0; i < AT(outfit, 0x160, u32); i++) {           /* as single items: by group the whole outfit would come along */
         u8 **e = worn(outfit, i);
