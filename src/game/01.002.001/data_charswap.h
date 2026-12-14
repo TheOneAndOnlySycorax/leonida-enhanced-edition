@@ -1,4 +1,12 @@
-/* GTA VI 01.002.001: Mandy replaces Lucia (v1.9 from VI-Patch). All addresses are RVAs. */
+/* GTA VI 01.002.001: Mandy replaces Lucia (v1.9 from VI-Patch). All addresses are RVAs.
+ * Authors: ZiZc3, TheOneAndOnlySycorax, OfficerMeido.
+ * 1.1: replaces Lucia's saved look on loaded saves (issue #110).
+ * 1.2–1.8 (TheOneAndOnlySycorax): keeps textures after clothing changes & fixes NPC interaction (1.2);
+ * keeps wardrobe after switching to Jason (1.3) and after loading saves (1.4); keeps body textures when
+ * starting as Jason (1.5) and after manual pause-menu loads (1.6); aligns gameplay profile with Lucia (1.7);
+ * fixes mission outfit changes (1.8).
+ * 1.9 (OfficerMeido): stops weapon slings and temporary gear from flickering.
+ */
 #ifndef LEONIDA_DATA_CHARSWAP_H
 #define LEONIDA_DATA_CHARSWAP_H
 #include "shared.h"
