@@ -24,15 +24,18 @@
 ;   0x8F69E8E classify  (test eax,eax / je / cmp eax,r15d, 7 bytes; cave 2's "is this item's set foreign" helper,
 ;                       ZF=1 = foreign): inside the window every set but 0 and the default outfit is foreign, so any
 ;                       look without the default outfit is replaced (cave 2 already leaves a ped that wears the
-;                       default outfit alone). Outside the window cave 2's own rule is kept (No clothing works).
+;                       default outfit alone). Outside the window, the Mandy build treats only 0x42DE0674 (autosave)
+;                       as foreign and skips cave 2's catalog loop (0x8F69E9E), so Lucia's merged 272 story/mission
+;                       outfits (asm/outfits.asm) and No clothing are never overwritten back to 0x8241E9C0.
+;                       The Vicky build keeps cave 2's own rule.
 ;   0x8F69E48 the Mandy build's default-outfit put is asm/loadclothes.asm: after the outfit is
 ;                       queued, the saved clothing slots are queued on the same request. Vicky keeps
 ;                       the plain put. The load window is unchanged.
-;   0x8F69B8C on_zero   (jmp 0x1050, 5 bytes; Mandy build only, with cave 2's exit at 0x8F69E89 jumping directly
-;                       to 0x1050): when [PLAYER] drops to 0 during a pause-menu load teardown, clear LASTPED,
-;                       LASTID and TICK so the next load opens the window and streams immediately.
-;   0x8F69CAF check_def (cmp eax,r15d / je 0x8F69E6C, 9 bytes; Mandy build only): when FORCE == 2 (core skin
-;                       pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
+;   0x8F69B8C on_zero   (jmp 0x1050, 5 bytes; Mandy build only at +0xA1, with cave 2's exit at 0x8F69E89 jumping
+;                       directly to 0x1050): when [PLAYER] drops to 0 during a pause-menu load teardown, clear
+;                       LASTPED, LASTID and TICK so the next load opens the window and streams immediately.
+;   0x8F69CAF check_def (cmp eax,r15d / je 0x8F69E6C, 9 bytes; Mandy build only at +0xC5): when FORCE == 2 (core
+;                       skin pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
 ;   0x8F69D5C not_ready (lea rdi,[0xB0F8B50], 7 bytes; cave 2's exit when (2) fails): unlock as the original, then on
 ;                       every EVERY-th pass (16 in Mandy, 64 in Vicky; first pass included, reset on load/put)
 ;                       request the outfit stream the way No clothing's re-dress does (0x8F6A08F): 0x2D509D0(model
@@ -64,6 +67,7 @@ org CAVE
 %define LEFT   0xE7C7ED0
 %define FORCE  0xE7C7ED8
 %define LASTID 0xE7C7EE0
+%define AUTOSAVE 0x42DE0674
 %define WINDOW 900                      ; cave 2 runs (~45 a second)
 
 ; ---- +0x00, from 0x8F69D5C, inside cave 2: rsp = 0 mod 16, the native's mutex and cave 2's 0xB0F8B50 held;
@@ -82,6 +86,7 @@ not_ready:
 request:
         sub     rsp, 0x48                       ; 0x40 of locals, rsp = 0 mod 16 at the calls
         xor     eax, eax
+%ifdef VICKY
         mov     [rsp], rax
         mov     [rsp + 0x08], rax
         mov     [rsp + 0x10], rax
@@ -90,6 +95,12 @@ request:
         mov     [rsp + 0x28], rax
         mov     [rsp + 0x30], rax
         mov     [rsp + 0x38], rax
+%else
+        mov     rdi, rsp
+        push    8
+        pop     rcx
+        rep     stosq
+%endif
         mov     rdi, MODEL
         lea     rsi, [rsp + 0x18]
         xor     edx, edx
@@ -114,6 +125,17 @@ request:
 .done:  add     rsp, 0x48
         ret
 
+%ifndef VICKY
+; ---- packed before +0xC0, from 0x8F69B8C when [PLAYER] == 0 (e.g. pause-menu load teardown):
+; clear cached player identity and reset TICK so the next load opens the window and streams immediately.
+on_zero:
+        xor     eax, eax
+        mov     [rel RVA(LASTPED)], rax
+        mov     [rel RVA(LASTID)], eax
+        mov     [rel RVA(TICK)], eax
+        jmp     RVA(0x1050)
+%endif
+
         times 0xC0 - ($ - $$) db 0xCC
 ; ---- +0xC0, from 0x8F69BA9 (after cave 2's lock call: rax rcx rdx rsi rdi r8-r11 and flags are free; test r12,r12
 ; follows)
@@ -133,6 +155,18 @@ on_enter:
 on_enter:
         jmp     0x8F6B992                       ; asm/wardrobe.asm: r12 = player ped, then back to 0x8F69BB0.
                                                 ; rsp is 0 mod 16 here (cave 2 has just returned from its lock call).
+
+; ---- +0xC5 (packed before +0x100), from 0x8F69CAF (9 bytes: cmp eax,r15d / je 0x8F69E6C): when FORCE == 2
+; (core skin pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
+check_def:
+        cmp     dword [rel RVA(FORCE)], 2
+        je      .repair
+        cmp     eax, r15d
+        je      RVA(0x8F69E6C)
+        jmp     RVA(0x8F69CB8)
+.repair:
+        mov     ebp, 1
+        jmp     RVA(0x8F69CC4)
 %endif
 
         times 0x100 - ($ - $$) db 0xCC
@@ -149,33 +183,12 @@ classify:
 %else
         cmp     dword [rel RVA(LEFT)], 0
         jne     .foreign
-        cmp     dword [rel RVA(0xE7C7ED8)], 0   ; asm/companion.asm: this pass dresses the companion
-        je      RVA(0x8F69E97)
+        cmp     dword [rel RVA(FORCE)], 0       ; asm/companion.asm: companion or missing core skin
+        jne     .foreign
+        cmp     eax, AUTOSAVE                   ; closed window, skin intact: only autosave is foreign
+        jne     .ok
 .foreign:
 %endif
-        cmp     eax, eax                        ; load window, or the companion pass: foreign (ZF=1)
+        cmp     eax, eax                        ; foreign (ZF=1)
         ret
 .ok:    jmp     RVA(0x8F69EB6)                  ; or ecx,1 / ret (ZF=0)
-%ifndef VICKY
-        times 0x130 - ($ - $$) db 0xCC
-; ---- +0x130, from 0x8F69B8C when [PLAYER] == 0 (e.g. pause-menu load teardown): clear cached player
-; identity and reset TICK so the next load opens the window and streams immediately.
-on_zero:
-        mov     qword [rel RVA(LASTPED)], 0
-        mov     dword [rel RVA(LASTID)], 0
-        mov     dword [rel RVA(TICK)], 0
-        jmp     RVA(0x1050)
-
-        times 0x160 - ($ - $$) db 0xCC
-; ---- +0x160, from 0x8F69CAF (9 bytes: cmp eax,r15d / je 0x8F69E6C): when FORCE == 2 (core skin
-; pieces missing), do not bail on a leftover default-outfit slot and force a redress pass.
-check_def:
-        cmp     dword [rel RVA(FORCE)], 2
-        je      .repair
-        cmp     eax, r15d
-        je      RVA(0x8F69E6C)
-        jmp     RVA(0x8F69CB8)
-.repair:
-        mov     ebp, 1
-        jmp     RVA(0x8F69CC4)
-%endif

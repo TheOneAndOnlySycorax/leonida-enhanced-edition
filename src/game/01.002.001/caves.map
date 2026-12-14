@@ -18,9 +18,10 @@ text   | 0x8F6BF00 | 0x8F6BF5A   | No Bloom               |          |
 text   | 0x8F6BFA8 | 0x8F6BFF8   | FOV                    |          | asm/fov_fp.asm
 text   | 0x8F69700 | 0x8F697E9   | Mandy replaces Lucia   | charswap |
 text   | 0x8F69B80 | 0x8F69FE7   | Mandy replaces Lucia   | charswap |
-text   | 0x8F6A940 | 0x8F6AB57   | Mandy replaces Lucia   | charswap | asm/companion.asm (companion dress + core skin-integrity guard)
-text   | 0x8F6AC00 | 0x8F6AD81   | Mandy replaces Lucia   | charswap | asm/swapstream.asm
-text   | 0x8F6B400 | 0x8F6B4FC   | Mandy replaces Lucia   | charswap | asm/skinsave.asm, then asm/identity.asm (player_lucia id + Lucia index capture)
+text   | 0x8F6A940 | 0x8F6AB5C   | Mandy replaces Lucia   | charswap | asm/companion.asm (companion dress + core skin-integrity guard)
+text   | 0x8F6AC00 | 0x8F6AD2A   | Mandy replaces Lucia   | charswap | asm/swapstream.asm
+text   | 0x8F6AD2A | 0x8F6ADFF   | Mandy replaces Lucia   | charswap | asm/outfits.asm (merge Lucia's 272 outfits into Mandy's catalog)
+text   | 0x8F6B3D0 | 0x8F6B4FC   | Mandy replaces Lucia   | charswap | asm/skinsave.asm (0x8F6B3D0..0x8F6B4B4), then asm/identity.asm (player_lucia id + Lucia index capture)
 text   | 0x8F6B500 | 0x8F6B661   | Mandy replaces Lucia   | charswap | asm/loadclothes.asm (saved clothing slots on load)
 text   | 0x8F6B661 | 0x8F6B6FE   | Mandy replaces Lucia   | charswap | asm/profile.asm (Lucia health, personality, motion, melee, and combat profile)
 text   | 0x8F6B992 | 0x8F6BBFE   | Mandy replaces Lucia   | charswap | asm/wardrobe.asm

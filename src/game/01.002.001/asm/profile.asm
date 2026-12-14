@@ -16,7 +16,9 @@
 ;   +0x25C          melee combatant fighting style hash (Lucia's moveset vs generic NPC)
 ;   +0x294          ped flags (clears ambient bit 0x02 and cutscene bit 0x20000 to match Lucia)
 ;
-; Exits to Cave 1's original return target 0x113C291. No data in the cave (execute-only pages).
+; Once both models are initialized (whether freshly applied or already applied), calls
+; asm/outfits.asm (0x8F6AD2A) so Lucia's outfit catalog is merged into Mandy's entry in [0xB10C730],
+; then exits to 0x113C291. No data in the cave (execute-only pages).
 
 bits 64
 %ifndef CAVE
@@ -28,6 +30,7 @@ org CAVE
 %define ARRBASE  0xE758058
 %define ARRSTR   0xE758060
 %define ARRBIT   0xE758078
+%define OUTFITS  0x8F6AD2A
 %define EXIT     0x113C291
 
         mov     rdx, [rel RVA(ARRBIT)]
@@ -50,14 +53,11 @@ org CAVE
         cmp     [rsi - 0x60], rdx
         jne     .apply
         cmp     [rsi - 0x48], rcx
-        jne     .apply
-.exit:  jmp     RVA(EXIT)
+        je      .outfits
 .apply: mov     [rsi - 0x60], rdx       ; +0x1C0: CPedHealthInfo*
         mov     [rsi - 0x48], rcx       ; +0x1D8: PedPersonality*
-        mov     rax, [rdi - 0x110]      ; +0x110, +0x114
-        mov     [rsi - 0x110], rax
-        mov     rax, [rdi - 0x108]      ; +0x118, +0x11C
-        mov     [rsi - 0x108], rax
+        movups  xmm0, [rdi - 0x110]     ; +0x110..+0x11C (16 bytes)
+        movups  [rsi - 0x110], xmm0
         mov     eax, [rdi - 0x4C]       ; +0x1D4
         mov     [rsi - 0x4C], eax
         mov     rax, [rdi + 0x08]       ; +0x228, +0x22C
@@ -68,4 +68,6 @@ org CAVE
         mov     [rsi + 0x3C], eax
         mov     eax, [rdi + 0x74]       ; +0x294
         mov     [rsi + 0x74], eax
-        jmp     short .exit
+.outfits:
+        call    RVA(OUTFITS)
+.exit:  jmp     RVA(EXIT)

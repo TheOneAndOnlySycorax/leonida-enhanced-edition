@@ -14,9 +14,10 @@
 ;   2. When the player is Jason, walk the entire ped pool for every live Mandy ped whose vtable
 ;      matches Jason's live CPed vtable. Peds with no slot 7 or an empty appearance table (such as
 ;      an old ped being torn down during a pause-menu load) are always skipped, never handed to
-;      cave 2. Healthy peds (wearing 0x8241E9C0 and all four core skin pieces) are skipped so any
-;      other Mandy ped in the pool is still checked. The first live Mandy needing dress becomes r12
-;      with FORCE = 1 (missing 0x8241E9C0) or FORCE = 2 (missing core skin).
+;      cave 2. Healthy peds (all four core skin pieces present and no autosave set 0x42DE0674) are
+;      skipped so scripted mission outfits and wardrobe changes on companion Mandy are preserved
+;      and any other Mandy ped in the pool is still checked. The first live Mandy needing dress
+;      becomes r12 with FORCE = 1 (autosave set present) or FORCE = 2 (missing core skin).
 
 bits 64
 %ifndef CAVE
@@ -25,22 +26,24 @@ bits 64
 org CAVE
 %define RVA(x) ($$ + (x) - CAVE)
 
-%define FORCE   0xE7C7ED8
-%define MODEL   0x95460BFDB3907738
-%define LUCIA   0xD058819F
-%define JASON   0x072B3FF4
-%define OUTFIT  0x8241E9C0
-%define HEAD_P  0xDA41B1AE
-%define EYES_P  0x9342C964
-%define BUP_P   0x806B7D17
-%define BLO_P   0x2D338191
-%define POOL    0xDCECE80
-%define SLOTS   0xDCECE4C
-%define WORDS   0xDCECE58
-%define ECS     0xDCECE68
-%define BACK    0x8F69BB0
+%define FORCE    0xE7C7ED8
+%define MODEL    0x95460BFDB3907738
+%define LUCIA    0xD058819F
+%define JASON    0x072B3FF4
+%define AUTOSAVE 0x42DE0674
+%define HEAD_P   0xDA41B1AE
+%define EYES_P   0x9342C964
+%define BUP_P    0x806B7D17
+%define BLO_P    0x2D338191
+%define POOL     0xDCECE80
+%define SLOTS    0xDCECE4C
+%define WORDS    0xDCECE58
+%define ECS      0xDCECE68
+%define BACK     0x8F69BB0
+%define OUTFITS  0x8F6AD2A
 
 start:
+        call    RVA(OUTFITS)
         xor     eax, eax
         mov     [rel RVA(FORCE)], eax
         test    r12, r12
@@ -122,8 +125,8 @@ start:
 ; Inspect r10's appearance component (slot 7). Preserves rsi, rdi, r9, r10, r12, rbx, rbp, r13-r15.
 ; Returns eax:
 ;   0 = missing/invalid/empty slot 7
-;   1 = healthy (OUTFIT set + all 4 core skin pieces)
-;   2 = all 4 core skin pieces present, OUTFIT set absent
+;   1 = healthy (all 4 core skin pieces present, no AUTOSAVE set)
+;   2 = all 4 core skin pieces present, AUTOSAVE set present
 ;   3 = non-empty table, at least one of HEAD/EYES/BODYUP/BODYLO missing
 scan_slot7:
         push    rbx
@@ -158,7 +161,7 @@ scan_slot7:
         pop     rbx
         ret
 
-.scan:  xor     ebx, ebx                        ; b0=HEAD b1=EYES b2=BUP b3=BLO b4=OUTFIT b5=SAW_ANY
+.scan:  xor     ebx, ebx                        ; b0=HEAD b1=EYES b2=BUP b3=BLO b4=AUTOSAVE b5=SAW_ANY
         lea     r9, [r8 + 0x168]                ; group pointer cursor (3 x 0x28-byte records per group)
 .grp:   mov     rsi, [r9]
         add     r9, 8
@@ -183,7 +186,7 @@ scan_slot7:
 .c3:    cmp     eax, BLO_P
         jne     .set
         or      bl, 8
-.set:   cmp     dword [rdx + 0x10], OUTFIT
+.set:   cmp     dword [rdx + 0x10], AUTOSAVE
         jne     .next
         or      bl, 0x10
 .next:  dec     ecx
@@ -197,10 +200,10 @@ scan_slot7:
         jz      .ret
         and     bl, 0x1F
         cmp     bl, 0x0F
-        mov     al, 2
+        mov     al, 1
         je      .ret
         cmp     bl, 0x1F
-        mov     al, 1
+        mov     al, 2
         je      .ret
         mov     al, 3
         jmp     .ret
