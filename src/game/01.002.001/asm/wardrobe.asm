@@ -20,6 +20,10 @@
 ; its first dword (console, 2026-12-09: Mandy's heads record 04 00 04 00 / da41b1ae is table slot 0).
 ; Those copies run only while the window is closed and Mandy is the player.
 ;
+; 1.9: write only the descriptor (record+8 -> piece id), not the entry copy at entry+0x50
+; (from ZiZc3/VI-Patch#246 by OfficerMeido). Writing entry+0x50 fought the game over temporary
+; pieces such as weapon slings and stash bags, causing them to flicker on and off.
+;
 ; The tail jumps to asm/companion.asm. When the player is Jason that cave points r12 at Mandy
 ; for this pass, so cave 2 streams her outfit and dresses the companion instead of returning
 ; on Jason's model. r12 is otherwise still the player.
@@ -200,14 +204,8 @@ sync:
         test    rcx, rcx
         jz      .next
         imul    esi, eax, 0x28
-        mov     rax, [rcx+rsi]                  ; entry
-        mov     rdi, [rcx+rsi+8]                ; descriptor
-        test    rax, rax
-        jz      .desc
-        cmp     dword [rax+0x50], r11d
-        je      .desc
-        mov     dword [rax+0x50], r11d
-.desc:  test    rdi, rdi
+        mov     rdi, [rcx+rsi+8]                ; descriptor (skip entry+0x50 to avoid temporary-piece flicker)
+        test    rdi, rdi
         jz      .next
         cmp     dword [rdi], r11d
         je      .next
