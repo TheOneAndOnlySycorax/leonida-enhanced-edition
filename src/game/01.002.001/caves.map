@@ -8,11 +8,14 @@
 # zone | start     | end (excl.) | owner                  | excl     | note
 text   | 0x8F692E0 | 0x8F69380   | First person           |          | camera switch cave
 text   | 0x8F69380 | 0x8F69400   | Own block loader       |          | asm/ownload.asm, one-shot, 127 B (kept out of LPZ Framegen's 0x8F6A600..0x8F6BD31)
+text   | 0x8F69700 | 0x8F697E9   | Mandy replaces Lucia   | charswap | cave 1: model slot swap
+text   | 0x8F69B80 | 0x8F69FE7   | Mandy replaces Lucia   | charswap | cave 2: outfit stream / redress
 text   | 0x8F6A220 | 0x8F6A26C   | Ultrawide 21:9         | uw       | asm/uw_fov.asm (aspect immediate at +0x11 / +0x3F)
 text   | 0x8F6A220 | 0x8F6A26C   | Ultrawide 32:9         | uw       |
 text   | 0x8F6A270 | 0x8F6A39E   | FOV                    |          | asm/fov.asm (hook 0x8F6A2C1)
 text   | 0x8F6A400 | 0x8F6A5FA   | Weather fix            |          |
 text   | 0x8F6AB60 | 0x8F6ABBA   | No criminal profile    |          | score >= 0 = tier 7 at every store, zero on the stack (VI-Patch's tier line 0x1642672 dropped), payload: asm/profile_clamp_set.asm 0x8F6AB60 (SET native site 0x6CADD7A), asm/profile_clamp_load.asm 0x8F6AB80 (save restore site 0x65B5823), asm/profile_lock.asm 0x8F6ABA0 (crime site 0x5E29B10)
+text   | 0x8F6AC00 | 0x8F6AD1E   | Mandy replaces Lucia   | charswap | asm/swapstream.asm
 text   | 0x8F6BE00 | 0x8F6BEF0   | 120 Hz                 |          | hz120/hzopen.asm
 text   | 0x8F6BF00 | 0x8F6BF5A   | No Bloom               |          |
 text   | 0x8F6BFA8 | 0x8F6BFF8   | FOV                    |          | asm/fov_fp.asm
@@ -42,6 +45,7 @@ bss    | 0xE7C7380 | 0xE7C7450   | Unlock hidden settings |          | row block
 bss    | 0xE7C7500 | 0xE7C7BE8   | Unlock hidden settings |          | row records
 bss    | 0xE7C7E00 | 0xE7C7E80   | Freecam                |          | state (struct fcst)
 bss    | 0xE7C7E80 | 0xE7C7EC0   | 120 Hz                 |          | hzopen state
+bss    | 0xE7C7EC0 | 0xE7C7ED8   | Mandy replaces Lucia   | charswap | swapstream state
 bss    | 0xE7C7F00 | 0xE7C7F08   | Weather fix            |          | Weather 3.3 key
 bss    | 0xE7C7F80 | 0xE7C7F90   | FOV                    |          | percent third / first person
 bss    | 0xE7C6F80 | 0xE7C6F88   | LPZ Framegen           | ext      | state (size not known: 8 B shown)

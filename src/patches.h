@@ -9,6 +9,7 @@
 #include "data_radio.h"
 #include "data_clothes.h"
 #include "data_cash.h"
+#include "data_charswap.h"
 
 struct pgroup { const char *name; int def; int n; const struct pline *l; };
 #define N_LINES(l) (int)(sizeof l / sizeof l[0])
@@ -90,6 +91,7 @@ static const struct pgroup GROUPS[] = {
   {"Ultrawide 21:9", 0, LINES(gW21)},
   {"Ultrawide 32:9", 0, LINES(gW32)},
   {"FOV", 1, LINES(gV)},
+  {"Mandy replaces Lucia", 0, LINES(g8)},
 };
 
 /* 1 = this version of the game has it: its lines, or the payload's data work */

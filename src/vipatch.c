@@ -1272,6 +1272,7 @@ static const struct orow OROWS[] = {
     { OWNTOG_TITLE_40, OWNTOG_VAL_40, "vip_store_notice", "Offline Store notice", { "Offline Store notice" }, NULL, sn_get, sn_set },
     { OWNTOG_TITLE_42, OWNTOG_VAL_42, "vip_no_clothing", "No clothing", { "No clothing" }, NULL, ncr_get, ncr_set },
     { OWNTOG_TITLE_52, OWNTOG_VAL_52, "vip_au_items", "Uncensored", { "Uncensored" }, NULL, NULL, NULL },
+    { OWNTOG_TITLE_63, OWNTOG_VAL_63, "vip_mandy", "Mandy replaces Lucia", { "Mandy replaces Lucia" }, NULL, NULL, NULL },
     { OWNTOG_TITLE_43, OWNTOG_VAL_43, "vip_gore_bodies", "Gore dead bodies", { "Gore dead bodies" }, NULL, gdr_get, gdr_set },
     { OWNTOG_TITLE_45, OWNTOG_VAL_45, "vip_explosion_gore", "Explosion dismemberment", { "Explosion dismemberment" }, NULL, exr_get, exr_set },
     { OWNTOG_TITLE_50, OWNTOG_VAL_50, "vip_menu_music", "Menu music",

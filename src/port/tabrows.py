@@ -150,6 +150,9 @@ ROWS = [
     (52, "vip_au_items", "Uncensored",
      "Only for the AU/NZ copy of the game: brings back the Coke Baggie and the Vitality and Pure Manifestick. Basic Beach and "
      "The Lock Box sell both sticks for $5 each. Loading a save with this off removes the ones you have." + NEXT, "world", 0x3D8, 0),
+    (63, "vip_mandy", "Mandy Replaces Lucia",
+     "Play as Mandy instead of Lucia on new games and loaded saves, with her face, body, wardrobe, hair, outfits and "
+     "Lucia's gameplay profile." + NEXT, "world", 0x3D7, 0),
     (60, "vip_no_relationship_loss", "No Relationship Loss",
      "Losses no longer lower the relationship of Jason and Lucia. The story and the game's own limits still can. "
      "The game still shows its broken heart when a loss is held back.", "world", 0x3E2, 0),
@@ -211,7 +214,7 @@ NEEDS = {
     "vip_weather": "HAS_WORLD gWR", "vip_time_of_day": "HAS_WORLD gWR", "vip_weather_fix": "HAS_WORLD",
     "vip_rain_fix": "HAS_WORLD", "vip_water_sun": "HAS_WORLD",
     "vip_no_criminal_profile": "gNCP", "vip_no_relationship_loss": "gRL", "vip_more_map_markers": "gMK", "vip_atm_steps": "HAS_CASH gCA", "vip_cash_keypad": "HAS_CASH gCAK",
-    "vip_no_clothing": "HAS_CLOTHES gNC", "vip_au_items": "gUC", "vip_gore_bodies": "gGD", "vip_dismemberment": "gDM", "vip_explosion_gore": "gEXD",
+    "vip_no_clothing": "HAS_CLOTHES gNC", "vip_au_items": "gUC", "vip_mandy": "g8", "vip_gore_bodies": "gGD", "vip_dismemberment": "gDM", "vip_explosion_gore": "gEXD",
     "vip_smooth_steering": "gSS",
     "vip_custom_radio": "HAS_RADIO gCRG", "vip_radio_vol": "HAS_RADIO gCRG", "vip_menu_music": "gMM gMR",
     "vip_skip_logos": "g5", "vip_close_game_fix": "gX", "vip_rp_vibration": "gRPV", "vip_allow_recording": "gAR",
