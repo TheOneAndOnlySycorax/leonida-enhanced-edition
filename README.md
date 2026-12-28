@@ -169,7 +169,7 @@ and everything in Leonida on that can be on together, Uncensored too. 0.4 worked
 
 - As a precaution, it is reccomended to back up your save before enabling the **Mandy Replaces Lucia** patch. 
 - Once a save is written with the patch enabled, disabling it at a later time will not cleanly restore Lucia's original character model. 
-- Currently, there is no easy method to restore Lucia's character model on an affected save other than using a save editor or loading a save from before the option was enabled. However, a fix for this issue is planned.
+- Currently, there is no easy method to restore Lucia's character model on an affected save other than using a save editor or loading a save from before the patch was enabled. However, a fix for this issue is planned.
 
 ### Manifesticks
 
