@@ -120,7 +120,7 @@ Only for people who still play 01.002.001. On 01.003.001 you can skip this.
 | Explosion Dismemberment | off | An explosion close to someone takes arms, legs and the head off. | Not yet |
 | No Clothing | off | R3 + D-pad Up takes Jason's or Lucia's clothes off and puts them back on. | Yes |
 | Uncensored | off | Only for the AU/NZ copy of the game (`PPSA38500`): brings back the three items it hides, for Jason and Lucia: Coke Baggie, Vitality Manifestick and Pure Manifestick. A Coke Baggie has the game's own effect: it fills your stamina, which then drains half as fast for 30 seconds, and it costs a quarter of your full health. It uses the animation of the smelling salts, because its own is not in this copy. The two Manifesticks come from Lucia's missions for Cellerica, and Basic Beach and The Lock Box sell both for $5 each. What they do is [below](#manifesticks). The pictures of all three are Leonida's own. Applies from the next start of the game. Loading a save while it is not on removes the ones you have, also without Leonida. Its row in the menu shows in the AU/NZ copy only. | Yes |
-| Mandy Replaces Lucia | off | 01.002.001 only: play as Mandy instead of Lucia on new games and loaded saves. | Yes (01.002.001) |
+| Mandy Replaces Lucia | off | 01.002.001 only: play as Mandy instead of Lucia on new games and loaded saves. See [below](#mandy-replaces-lucia). | Yes (01.002.001) |
 | Offline Store notice | off | Offline only: Store shows your text from `store.txt` instead of an empty page and a network error. | Yes |
 | Allow recording everywhere | off | The game never pauses PS5 recording or blocks screenshots. | Yes |
 | Smooth steering | off | Small stick movements steer more gently in vehicles. Hot-wiring gets the normal stick. | Yes |
@@ -164,6 +164,12 @@ and everything in Leonida on that can be on together, Uncensored too. 0.4 worked
 - Rain, Heavy rain and the storms have a closed sky here. In the game's own the clouds leave gaps, and the sun comes out for minutes.
 - Light rain can take a few minutes until it begins. That is how the game makes it.
 - Summer haze is yellow-green in the game too. No Yellow Tint takes that out.
+
+### Mandy Replaces Lucia
+
+- As a precaution, it is reccomended to back up your save before enabling the **Mandy Replaces Lucia** patch. 
+- Once a save is written with the patch enabled, disabling it at a later time will not cleanly restore Lucia's original character model. 
+- Currently, there is no easy method to restore Lucia's character model on an affected save other than using a save editor or loading a save from before the option was enabled. However, a fix for this issue is planned.
 
 ### Manifesticks
 
